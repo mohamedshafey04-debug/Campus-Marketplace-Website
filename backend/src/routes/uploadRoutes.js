@@ -1,11 +1,15 @@
 const express = require('express');
+const crypto = require('crypto');
 const upload = require('../middleware/upload');
 const { protect } = require('../middleware/auth');
+const { savePhoto } = require('../utils/photos');
 
 const router = express.Router();
 
-router.post('/', protect, (req, res) => {
-  upload.array('images', 5)(req, res, (err) => {
+const EXTENSIONS = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
+
+router.post('/', protect, (req, res, next) => {
+  upload.array('images', 5)(req, res, async (err) => {
     if (err) {
       const messages = {
         LIMIT_FILE_SIZE: 'Each image must be 5 MB or smaller',
@@ -17,8 +21,18 @@ router.post('/', protect, (req, res) => {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ message: 'No image was uploaded' });
     }
-    const imageUrls = req.files.map((f) => '/uploads/' + f.filename);
-    return res.status(201).json({ imageUrls });
+    try {
+      const imageUrls = await Promise.all(
+        req.files.map(async (file) => {
+          const name = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${EXTENSIONS[file.mimetype]}`;
+          await savePhoto(name, file.buffer, file.mimetype);
+          return '/uploads/' + name;
+        })
+      );
+      return res.status(201).json({ imageUrls });
+    } catch (error) {
+      return next(error);
+    }
   });
 });
 
