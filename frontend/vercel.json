@@ -1,7 +1,7 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://YOUR-NAME.onrender.com/api/:path*" },
-    { "source": "/uploads/:path*", "destination": "https://YOUR-NAME.onrender.com/uploads/:path*" },
+    { "source": "/api/:path*", "destination": "https://campus-marketplace-api-vuor.onrender.com/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://campus-marketplace-api-vuor.onrender.com/uploads/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
